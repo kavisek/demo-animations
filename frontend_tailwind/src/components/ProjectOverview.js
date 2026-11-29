@@ -22,6 +22,7 @@ const hoverPreview = {
   "table-loading": "group-hover:animate-pulse",
   "data-bars": "group-hover:animate-wave",
   "table-filter": "group-hover:animate-bounce",
+  "flame-graph": "group-hover:animate-pulse",
   "dynamic-island": "group-hover:scale-x-125",
   notifications: "group-hover:animate-bounce",
   "app-launch": "group-hover:scale-125",

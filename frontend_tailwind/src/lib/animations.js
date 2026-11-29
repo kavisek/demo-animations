@@ -214,6 +214,16 @@ export const animations = [
     classes: "grid-rows-[1fr] → grid-rows-[0fr] opacity-0 transition-all",
   },
   {
+    project: "web",
+    group: "Tables & data",
+    slug: "flame-graph",
+    title: "Flame graph",
+    icon: "flame",
+    description: "A CPU profile that builds up stack by stack; click a frame to zoom, search to highlight, and flip to an icicle view.",
+    tags: ["profiling", "performance", "cpu", "flamegraph", "icicle", "zoom", "stack trace"],
+    classes: "origin-left animate-grow-x [animation-delay] · transition-[left,width,top] duration-500",
+  },
+  {
     project: "ios",
     group: "System UI",
     slug: "dynamic-island",

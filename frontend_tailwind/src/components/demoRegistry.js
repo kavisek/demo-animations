@@ -2,6 +2,7 @@
 // so it imports client demos by name rather than through an object.
 import { demos as basicDemos } from "@/components/Demos";
 import Spreadsheet from "@/components/Spreadsheet";
+import FlameGraphDemo from "@/components/FlameGraph";
 import {
   DataBarsDemo,
   ExpandDemo,
@@ -29,6 +30,7 @@ export const demos = {
   "table-loading": LoadingDemo,
   "data-bars": DataBarsDemo,
   "table-filter": FilterDemo,
+  "flame-graph": FlameGraphDemo,
   // iOS Animations
   "dynamic-island": DynamicIslandDemo,
   notifications: NotificationsDemo,
