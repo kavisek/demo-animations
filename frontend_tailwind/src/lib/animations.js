@@ -395,6 +395,16 @@ export const animations = [
   },
   {
     project: "charts",
+    group: "Parts & relationships",
+    slug: "chart-mosaic",
+    title: "Mosaic breakdown",
+    icon: "mosaic",
+    description: "Column widths show each group's share of the total; click a group to split it into rows sized by its parts.",
+    tags: ["chart", "mosaic", "marimekko", "treemap", "proportional area", "part to whole", "breakdown"],
+    classes: "left/width/top/height ∝ value · transition-all duration-700 ease-ios",
+  },
+  {
+    project: "charts",
     group: "Dashboards",
     slug: "chart-kpi",
     title: "KPI tiles & gauges",

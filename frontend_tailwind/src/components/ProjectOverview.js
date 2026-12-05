@@ -40,6 +40,7 @@ const hoverPreview = {
   "chart-live": "group-hover:animate-pulse",
   "chart-donut": "group-hover:animate-spin-slow",
   "chart-scatter": "group-hover:animate-float",
+  "chart-mosaic": "group-hover:scale-110",
   "chart-kpi": "group-hover:animate-pulse",
   "video-player": "group-hover:scale-125",
   "video-chapters": "group-hover:animate-pulse",

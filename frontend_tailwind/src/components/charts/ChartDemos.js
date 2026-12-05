@@ -789,3 +789,185 @@ export function KpiDemo() {
     </div>
   );
 }
+
+// --- Mosaic breakdown ------------------------------------------------------
+// A proportional-area (Marimekko-style) chart: each column's width is its share
+// of the total, and the selected column splits into rows sized by its parts.
+// Clicking another column morphs the split from one column to the next.
+const mosaicData = [
+  {
+    label: "Engineering",
+    parts: [
+      ["Platform", 148],
+      ["Product", 112],
+      ["Data & ML", 64],
+      ["Infrastructure", 41],
+      ["Security", 23],
+      ["Developer tools, QA, Release", 18],
+    ],
+  },
+  {
+    label: "Go-to-market",
+    parts: [
+      ["Sales", 142],
+      ["Marketing", 58],
+      ["Customer success", 51],
+      ["Partnerships", 22],
+    ],
+  },
+  {
+    label: "Operations",
+    parts: [
+      ["Support", 96],
+      ["Finance", 38],
+      ["People", 34],
+      ["Legal", 19],
+      ["IT", 15],
+    ],
+  },
+];
+
+export function MosaicDemo() {
+  const [ref, width] = useWidth();
+  const [open, setOpen] = useState(0);
+  const [hover, setHover] = useState(null);
+  const mounted = useMounted();
+  const H = 360;
+  const COL_GAP = 6;
+  const ROW_GAP = 2;
+  const totals = mosaicData.map((d) => d.parts.reduce((a, [, v]) => a + v, 0));
+  const total = totals.reduce((a, b) => a + b, 0);
+  const pct = (v) => `${Math.round((v / total) * 100)}%`;
+  const usable = width - COL_GAP * (mosaicData.length - 1);
+
+  // Column positions, left to right
+  const cols = mosaicData.map((d, ci) => {
+    const before = totals.slice(0, ci).reduce((a, b) => a + b, 0);
+    return { ...d, ci, left: (before / total) * usable + ci * COL_GAP, width: (totals[ci] / total) * usable, total: totals[ci] };
+  });
+
+  // Row positions inside a column. A closed column keeps the same proportional
+  // rows with no gaps, so it reads as one block until it opens.
+  const rowsFor = (col) => {
+    const expanded = col.ci === open;
+    const gaps = expanded ? ROW_GAP * (col.parts.length - 1) : 0;
+    let y = 0;
+    return col.parts.map(([label, v], ri) => {
+      const h = (v / col.total) * (H - gaps);
+      const row = { label, v, ri, top: y, height: h };
+      y += h + (expanded ? ROW_GAP : 0);
+      return row;
+    });
+  };
+
+  const hc = hover && cols[hover.ci];
+  const hr = hover && rowsFor(hc)[hover.ri];
+
+  return (
+    <ChartCard
+      title="Headcount by division"
+      subtitle="Area shows headcount · click a division to break it down by team"
+      legend={<Legend items={mosaicData.map((d, i) => ({ label: d.label, color: SERIES[i] }))} />}
+      table={{
+        columns: ["Team", "Division", "Headcount", "Share of division", "Share of company"],
+        rows: mosaicData.flatMap((d, ci) =>
+          d.parts.map(([label, v]) => [label, d.label, v.toLocaleString(), `${Math.round((v / totals[ci]) * 100)}%`, pct(v)]),
+        ),
+      }}
+    >
+      <div ref={ref} className="relative">
+        {/* Column headers: total and share, then the division name */}
+        <div className="relative h-12">
+          {cols.map((col) => (
+            <button
+              key={col.label}
+              type="button"
+              onClick={() => setOpen(col.ci)}
+              aria-pressed={open === col.ci}
+              className="absolute top-0 overflow-hidden text-left"
+              style={{ left: col.left, width: col.width, transition: `all 700ms ${EASE_IOS}` }}
+            >
+              <span className="block truncate text-sm font-medium tabular-nums text-gray-900">
+                {col.total.toLocaleString()} ({pct(col.total)})
+              </span>
+              <span className={`block truncate text-xs transition-colors ${open === col.ci ? "text-gray-900" : "text-gray-500 hover:text-gray-800"}`}>
+                {col.label}
+              </span>
+            </button>
+          ))}
+        </div>
+
+        <div className="relative" style={{ height: H }}>
+          {cols.map((col) => {
+            const expanded = col.ci === open;
+            const color = SERIES[col.ci];
+            return (
+              <button
+                key={col.label}
+                type="button"
+                onClick={() => setOpen(col.ci)}
+                aria-label={`${col.label}: ${col.total} people. ${expanded ? "Expanded" : "Show breakdown"}`}
+                className={`absolute top-0 h-full ${expanded ? "cursor-default" : "cursor-pointer"}`}
+                style={{ left: col.left, width: col.width, transition: `all 700ms ${EASE_IOS}` }}
+              >
+                {rowsFor(col).map((r) => {
+                  const active = hover && hover.ci === col.ci && hover.ri === r.ri;
+                  const size = r.height >= 34 ? "text-sm" : r.height >= 16 ? "text-[11px]" : null;
+                  const showLabel = expanded && size && col.width >= 110;
+                  return (
+                    <div
+                      key={r.label}
+                      onPointerEnter={() => setHover({ ci: col.ci, ri: r.ri })}
+                      onPointerLeave={() => setHover(null)}
+                      className={`absolute inset-x-0 flex justify-between gap-2 overflow-hidden px-3 text-white ${r.height >= 34 ? "items-start pt-2" : "items-center"}`}
+                      style={{
+                        top: mounted ? r.top : H,
+                        height: mounted ? r.height : 0,
+                        background: color,
+                        opacity: expanded ? (hover && hover.ci === col.ci && !active ? 0.75 : 1) : 0.3,
+                        transition: `top 700ms ${EASE_IOS} ${col.ci * 90 + r.ri * 40}ms, height 700ms ${EASE_IOS} ${col.ci * 90 + r.ri * 40}ms, opacity 300ms`,
+                      }}
+                    >
+                      <span
+                        className={`truncate ${size ?? "text-[11px]"}`}
+                        style={{ opacity: showLabel ? 1 : 0, transition: `opacity 300ms ${expanded ? "450ms" : "0ms"}` }}
+                      >
+                        {r.label}
+                      </span>
+                      <span
+                        className={`shrink-0 tabular-nums ${size ?? "text-[11px]"}`}
+                        style={{ opacity: showLabel ? 1 : 0, transition: `opacity 300ms ${expanded ? "450ms" : "0ms"}` }}
+                      >
+                        {r.v}
+                      </span>
+                    </div>
+                  );
+                })}
+              </button>
+            );
+          })}
+        </div>
+
+        {hr && (
+          <Tooltip show x={hc.left + hc.width / 2} y={48 + hr.top + 4}>
+            <p className="mb-0.5 font-medium text-gray-900">{hc.ci === open ? hr.label : hc.label}</p>
+            {hc.ci === open ? (
+              <>
+                <TooltipRow color={SERIES[hc.ci]} label={hc.label} value={`${hr.v} people`} />
+                <TooltipRow label="Share of division" value={`${Math.round((hr.v / hc.total) * 100)}%`} />
+                <TooltipRow label="Share of company" value={pct(hr.v)} />
+              </>
+            ) : (
+              <>
+                <TooltipRow color={SERIES[hc.ci]} label="Headcount" value={hc.total.toLocaleString()} />
+                <TooltipRow label="Share of company" value={pct(hc.total)} />
+                <p className="mt-1 text-gray-500">Click to break down</p>
+              </>
+            )}
+          </Tooltip>
+        )}
+      </div>
+      <p className="mt-4 text-xs text-gray-500">Sample data. Teams under 16px tall drop their labels; hover for values.</p>
+    </ChartCard>
+  );
+}

@@ -18,7 +18,7 @@ import { ChatDemo, ControlsDemo, PullToRefreshDemo, SwipeActionsDemo } from "@/c
 import { AutoplayDemo, ChaptersDemo, MiniPlayerDemo, VideoPlayerDemo } from "@/components/video/PlayerDemos";
 import { FilterChipsDemo, VerticalFeedDemo, VideoGridDemo } from "@/components/video/BrowseDemos";
 import { LikeSubscribeDemo, LiveChatDemo } from "@/components/video/EngagementDemos";
-import { ColumnsDemo, DonutDemo, KpiDemo, LineDemo, LiveDemo as LiveChartDemo, RaceDemo, ScatterDemo, StackedDemo } from "@/components/charts/ChartDemos";
+import { ColumnsDemo, DonutDemo, KpiDemo, LineDemo, LiveDemo as LiveChartDemo, MosaicDemo, RaceDemo, ScatterDemo, StackedDemo } from "@/components/charts/ChartDemos";
 
 export const demos = {
   ...basicDemos,
@@ -50,6 +50,7 @@ export const demos = {
   "chart-live": LiveChartDemo,
   "chart-donut": DonutDemo,
   "chart-scatter": ScatterDemo,
+  "chart-mosaic": MosaicDemo,
   "chart-kpi": KpiDemo,
   // Video
   "video-player": VideoPlayerDemo,
