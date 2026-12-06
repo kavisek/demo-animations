@@ -2,7 +2,7 @@
 
 A [Next.js](https://nextjs.org) and [Tailwind CSS](https://tailwindcss.com) playground for building web animation demos. The app lives in [`frontend_tailwind/`](frontend_tailwind/).
 
-It's laid out like a cloud console: pick a project from the header, browse its demos in the sidebar, or search across every project. There are four projects:
+It's laid out like a cloud console: pick a project from the header, browse its demos in the sidebar, or search across every project. There are five projects:
 
 | Project | URL | What's in it |
 | --- | --- | --- |
@@ -10,6 +10,7 @@ It's laid out like a cloud console: pick a project from the header, browse its d
 | **iOS Animations** | `/ios` | Everyday iOS workflows inside a phone frame: Dynamic Island, notification banners, app launch and jiggle mode, alerts and action sheets, push navigation, a draggable bottom sheet, swipe actions, pull to refresh, switches and controls, and chat bubbles. |
 | **Data Visualizations** | `/charts` | Animated charts with tooltips and table views: morphing columns, stacked ↔ grouped bars, a bar chart race, line draw with crosshair, a live streaming line, a donut sweep, scatter transitions, and KPI tiles with gauges. |
 | **Video** | `/video` | Video-platform UI around a real sample video: a custom player with frame previews and double-click skip, chapters and captions, a mini player, an autoplay countdown, hover-preview cards, filter chips, a vertical clip feed, like and subscribe, and live chat. |
+| **Neural Networks** | `/neural` | Architectures animated layer by layer: a feedforward network with a real forward pass, backpropagation, and gradient descent, a sliding convolution kernel, CNN feature maps with receptive fields, a U-Net that morphs into a plain autoencoder, an RNN that rolls and unrolls through time, self-attention heads as lines or a heatmap, and model evaluation: a confusion matrix, an ROC curve with AUC, and a precision-recall curve with average precision. |
 
 ![The Scatter transitions demo: points drop into place, glide when the x-axis switches from latency to cost and back, fade out when the Mobile group is filtered from the legend, and show a tooltip on hover](docs/images/chart-scatter.gif)
 

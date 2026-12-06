@@ -37,6 +37,8 @@
   --animate-grow-x: grow-x 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-draw: draw 1.4s ease-out both;
   --animate-march: march 0.5s linear infinite;
+  /* Neural networks: a dash that runs once along a pathLength=1 edge (reverse it for backprop) */
+  --animate-signal: signal 550ms ease-in-out both;
   --animate-jiggle: jiggle 0.28s ease-in-out infinite;
   --animate-banner-in: banner-in 550ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
   --animate-bubble-in: bubble-in 380ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -206,6 +208,14 @@
     }
     100% {
       stroke-dashoffset: -12;
+    }
+  }
+  @keyframes signal {
+    0% {
+      stroke-dashoffset: 0.2;
+    }
+    100% {
+      stroke-dashoffset: -1;
     }
   }
   @keyframes jiggle {

@@ -51,6 +51,15 @@ const hoverPreview = {
   "vertical-feed": "group-hover:-translate-y-1",
   "like-subscribe": "group-hover:-rotate-12",
   "live-chat": "group-hover:animate-bounce",
+  "nn-mlp": "group-hover:animate-pulse",
+  "nn-conv": "group-hover:scale-110",
+  "nn-cnn": "group-hover:animate-fade-up",
+  "nn-unet": "group-hover:-translate-y-1",
+  "nn-rnn": "group-hover:animate-spin-slow",
+  "nn-attention": "group-hover:animate-pulse",
+  "nn-confusion": "group-hover:scale-110",
+  "nn-roc": "group-hover:-translate-y-0.5 group-hover:translate-x-0.5",
+  "nn-pr": "group-hover:translate-x-0.5",
 };
 
 // The banner's gradient differs per project so each one feels distinct
@@ -59,6 +68,7 @@ const banners = {
   ios: "from-gray-900 via-slate-800 to-indigo-900",
   charts: "from-teal-600 via-sky-600 to-blue-700",
   video: "from-rose-600 via-red-600 to-orange-500",
+  neural: "from-violet-700 via-fuchsia-600 to-pink-500",
 };
 
 export default function ProjectOverview({ project }) {

@@ -18,6 +18,10 @@ import { ChatDemo, ControlsDemo, PullToRefreshDemo, SwipeActionsDemo } from "@/c
 import { AutoplayDemo, ChaptersDemo, MiniPlayerDemo, VideoPlayerDemo } from "@/components/video/PlayerDemos";
 import { FilterChipsDemo, VerticalFeedDemo, VideoGridDemo } from "@/components/video/BrowseDemos";
 import { LikeSubscribeDemo, LiveChatDemo } from "@/components/video/EngagementDemos";
+import { ConvolutionDemo, MlpDemo } from "@/components/nn/LayerDemos";
+import { CnnDemo, UNetDemo } from "@/components/nn/ArchitectureDemos";
+import { AttentionDemo, RnnDemo } from "@/components/nn/SequenceDemos";
+import { ConfusionMatrixDemo, PrecisionRecallDemo, RocDemo } from "@/components/nn/EvaluationDemos";
 import { ColumnsDemo, DonutDemo, KpiDemo, LineDemo, LiveDemo as LiveChartDemo, MosaicDemo, RaceDemo, ScatterDemo, StackedDemo } from "@/components/charts/ChartDemos";
 
 export const demos = {
@@ -62,4 +66,14 @@ export const demos = {
   "vertical-feed": VerticalFeedDemo,
   "like-subscribe": LikeSubscribeDemo,
   "live-chat": LiveChatDemo,
+  // Neural Networks
+  "nn-mlp": MlpDemo,
+  "nn-conv": ConvolutionDemo,
+  "nn-cnn": CnnDemo,
+  "nn-unet": UNetDemo,
+  "nn-rnn": RnnDemo,
+  "nn-attention": AttentionDemo,
+  "nn-confusion": ConfusionMatrixDemo,
+  "nn-roc": RocDemo,
+  "nn-pr": PrecisionRecallDemo,
 };

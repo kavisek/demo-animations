@@ -80,6 +80,13 @@ const paths = {
   "bell-off": "M6 16v-5a6 6 0 0 1 9.5-4.9M18 11v5l2 2H8m2 2h4M3 3l18 18",
   bookmark: "M6 3h12v18l-6-4-6 4V3Z",
   captions: "M3 6h18v12H3zM7 13h4m2 0h4",
+  network: "M5 7a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm0 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm14-7a2 2 0 1 1 0-4 2 2 0 0 1 0 4ZM6.8 5.9l10.4 5.2M6.8 18.1l10.4-5.2M5 7v10",
+  kernel: "M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18M3 3h12v12H3z",
+  unet: "M4 4v8h5v6h6v-6h5V4M7 8h10",
+  attention: "M4 5h5M4 12h5M4 19h5M15 5h5M15 12h5M15 19h5M9 12c3 0 3-7 6-7M9 12h6M9 12c3 0 3 7 6 7",
+  confusion: "M4 4h16v16H4zM12 4v16M4 12h16M6.5 6.5h3v3h-3zm8 8h3v3h-3z",
+  roc: "M4 4v16h16M4 20C6 10 11 6 20 4M4 20 20 4",
+  "pr-curve": "M4 4v16h16M4 6c6 0 9 1 11 4s3 6 5 10",
   sparkle:"M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Zm7 12 .8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15Z",
 };
 
