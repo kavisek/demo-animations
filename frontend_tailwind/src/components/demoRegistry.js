@@ -21,7 +21,7 @@ import { LikeSubscribeDemo, LiveChatDemo } from "@/components/video/EngagementDe
 import { ConvolutionDemo, MlpDemo } from "@/components/nn/LayerDemos";
 import { CnnDemo, UNetDemo } from "@/components/nn/ArchitectureDemos";
 import { AttentionDemo, RnnDemo } from "@/components/nn/SequenceDemos";
-import { ConfusionMatrixDemo, PrecisionRecallDemo, RocDemo } from "@/components/nn/EvaluationDemos";
+import { ConfusionMatrixDemo, MultiPrDemo, MultiRocDemo, PrecisionRecallDemo, RocDemo } from "@/components/nn/EvaluationDemos";
 import { ColumnsDemo, DonutDemo, KpiDemo, LineDemo, LiveDemo as LiveChartDemo, MosaicDemo, RaceDemo, ScatterDemo, StackedDemo } from "@/components/charts/ChartDemos";
 
 export const demos = {
@@ -76,4 +76,6 @@ export const demos = {
   "nn-confusion": ConfusionMatrixDemo,
   "nn-roc": RocDemo,
   "nn-pr": PrecisionRecallDemo,
+  "nn-roc-ovr": MultiRocDemo,
+  "nn-pr-ovr": MultiPrDemo,
 };

@@ -600,6 +600,26 @@ export const animations = [
     tags: ["evaluation", "confusion matrix", "accuracy", "precision", "recall", "f1", "classification", "heatmap"],
     classes: "transition-[background-color,color,opacity] duration-500 · transition-delay: (row + col) × 10ms",
   },
+  {
+    project: "neural",
+    group: "Multi-class classification",
+    slug: "nn-roc-ovr",
+    title: "One-vs-Rest ROC & AUC",
+    icon: "roc-multi",
+    description: "One ROC curve per digit, each digit against the other nine, with macro, micro, and One-vs-One AUC as training goes on.",
+    tags: ["evaluation", "roc", "auc", "multiclass", "one-vs-rest", "ovr", "one-vs-one", "ovo", "macro average", "micro average"],
+    classes: "pathLength=1 animate-draw · requestAnimationFrame curve morph · transition-[top] ranking",
+  },
+  {
+    project: "neural",
+    group: "Multi-class classification",
+    slug: "nn-pr-ovr",
+    title: "Per-class precision-recall & mAP",
+    icon: "pr-multi",
+    description: "A precision-recall curve for every digit, with mean average precision and the look-alike digits that drag the weakest classes down.",
+    tags: ["evaluation", "precision", "recall", "average precision", "map", "mean average precision", "multiclass", "one-vs-rest", "imbalanced"],
+    classes: "pathLength=1 animate-draw · requestAnimationFrame curve morph · transition-[top] ranking",
+  },
 ];
 
 // Sidebar sections and overview groups for one project, in display order

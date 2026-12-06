@@ -1,6 +1,7 @@
 "use client";
 
-// Evaluation: a multi-class confusion matrix, and ROC-AUC and average precision for a binary classifier.
+// Evaluation: ROC-AUC and average precision for a binary classifier; a confusion matrix and
+// One-vs-Rest ROC and precision-recall curves for a multi-class digit classifier.
 import { useEffect, useRef, useState } from "react";
 import { ChartCard, Pills, useCountUp, useWidth } from "@/components/charts/chartKit";
 import { GRAD, NEG, POS, Swatch, hash, mix } from "@/components/nn/nnKit";
@@ -480,4 +481,277 @@ export function RocDemo() {
 
 export function PrecisionRecallDemo() {
   return <CurveDemo kind="pr" />;
+}
+
+// --- Multi-class ROC and precision-recall (One-vs-Rest) ----------------------
+// The digit classifier again, now with its softmax probabilities. Each digit gets its own
+// binary problem: that digit is positive, the other nine are negative, scored by p(digit).
+// Class sizes and look-alike pairs match the confusion matrix, so the weak curves here are
+// the same digits whose errors show up there.
+const MC_EPOCHS = [
+  { name: "Epoch 1", sep: 1.4 },
+  { name: "Epoch 5", sep: 2.6 },
+  { name: "Epoch 20", sep: 4.2 },
+];
+const MC_COUNTS = CLASSES.map((c) => 90 + Math.floor(hash(c, 1) * 25));
+const MC_TOTAL = sum(MC_COUNTS);
+const GRID_N = 60; // curves are resampled to a shared grid so they can morph between epochs
+
+function gauss(...keys) {
+  const u1 = hash(...keys, 1) + 1e-9;
+  const u2 = hash(...keys, 2);
+  return Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+}
+
+// Softmax outputs: the true digit's logit is pushed up by `sep`, its look-alikes by about half
+// as much, and some digits are harder than others
+function mcSamples(sep) {
+  return CLASSES.flatMap((c) => {
+    const s = sep * (0.7 + 0.6 * hash(c, 9));
+    return Array.from({ length: MC_COUNTS[c] }, (_, i) => {
+      const z = CLASSES.map((j) => gauss(c, i, j, 7) + (j === c ? s : CONFUSABLE[c].includes(j) ? s * 0.55 : 0));
+      const mx = Math.max(...z);
+      const e = z.map((v) => Math.exp(v - mx));
+      const total = sum(e);
+      return { y: c, p: e.map((v) => v / total) };
+    });
+  });
+}
+
+// Exact AUC (Mann-Whitney) and AP from (score, isPositive) pairs, plus both curves on GRID_N + 1 points:
+// ROC as the best TPR at each FPR, PR as interpolated precision (the best precision at that recall or above)
+function binaryEval(pairs) {
+  const ranked = [...pairs].sort((a, b) => b[0] - a[0]);
+  const P = ranked.filter((r) => r[1]).length;
+  const N = ranked.length - P;
+  let tp = 0;
+  let fp = 0;
+  let aucSum = 0;
+  let apSum = 0;
+  const pts = [[0, 0, 1]]; // [fpr, tpr, precision]
+  for (const [, pos] of ranked) {
+    if (pos) {
+      tp++;
+      apSum += tp / (tp + fp);
+    } else {
+      fp++;
+      aucSum += tp;
+    }
+    pts.push([fp / N, tp / P, tp / (tp + fp)]);
+  }
+  const roc = Array.from({ length: GRID_N + 1 }, (_, g) => Math.max(...pts.filter((q) => q[0] <= g / GRID_N + 1e-12).map((q) => q[1])));
+  const best = pts.map((q) => q[2]);
+  for (let i = best.length - 2; i >= 0; i--) best[i] = Math.max(best[i], best[i + 1]);
+  const pr = Array.from({ length: GRID_N + 1 }, (_, g) => best[pts.findIndex((q) => q[1] >= g / GRID_N - 1e-12)]);
+  return { auc: aucSum / (P * N), ap: apSum / P, roc, pr };
+}
+
+function mcEvaluate(sep) {
+  const data = mcSamples(sep);
+  const classes = CLASSES.map((k) => {
+    const ev = binaryEval(data.map((d) => [d.p[k], d.y === k]));
+    // The look-alike: the other digit whose samples score highest for k on average
+    const meanFor = CLASSES.map((j) => (j === k ? -1 : sum(data.filter((d) => d.y === j).map((d) => d.p[k])) / MC_COUNTS[j]));
+    return { c: k, ...ev, rival: meanFor.indexOf(Math.max(...meanFor)), prevalence: MC_COUNTS[k] / MC_TOTAL };
+  });
+  const macro = {
+    auc: sum(classes.map((e) => e.auc)) / CLASSES.length,
+    ap: sum(classes.map((e) => e.ap)) / CLASSES.length,
+    roc: classes[0].roc.map((_, g) => sum(classes.map((e) => e.roc[g])) / CLASSES.length),
+    pr: classes[0].pr.map((_, g) => sum(classes.map((e) => e.pr[g])) / CLASSES.length),
+  };
+  const micro = binaryEval(data.flatMap((d) => CLASSES.map((k) => [d.p[k], d.y === k])));
+  // One-vs-One (Hand & Till): each pair scored both ways on its own samples, then averaged
+  let ovo = 0;
+  let pairs = 0;
+  for (const j of CLASSES) {
+    for (const k of CLASSES) {
+      if (k <= j) continue;
+      const both = data.filter((d) => d.y === j || d.y === k);
+      ovo += (binaryEval(both.map((d) => [d.p[j], d.y === j])).auc + binaryEval(both.map((d) => [d.p[k], d.y === k])).auc) / 2;
+      pairs++;
+    }
+  }
+  const flat = (key) => [...classes.flatMap((e) => e[key]), ...macro[key], ...micro[key]];
+  return { classes, macro, micro, ovo: ovo / pairs, flat: { roc: flat("roc"), pr: flat("pr") } };
+}
+
+const MC = Object.fromEntries(MC_EPOCHS.map((e) => [e.name, mcEvaluate(e.sep)]));
+
+function MultiCurveDemo({ kind }) {
+  const roc = kind === "roc";
+  const key = roc ? "auc" : "ap";
+  const metricName = roc ? "AUC" : "AP";
+  const [ref, width] = useWidth();
+  const [epoch, setEpoch] = useState(MC_EPOCHS[1].name);
+  const [avg, setAvg] = useState("Macro");
+  const ev = MC[epoch];
+  // Start on the weakest digit, where the story is
+  const [sel, setSel] = useState(() => [...MC[MC_EPOCHS[1].name].classes].sort((a, b) => a[key] - b[key])[0].c);
+  const [hover, setHover] = useState(null);
+  const active = hover ?? sel;
+  const flat = useTween(ev.flat[kind]);
+  const curve = (i) => flat.slice(i * (GRID_N + 1), (i + 1) * (GRID_N + 1));
+  const avgCurve = curve(avg === "Macro" ? 10 : 11);
+  const cls = ev.classes[active];
+  const shown = useCountUp(cls[key], 700);
+  const headline = roc
+    ? [["Macro AUC", ev.macro.auc], ["Micro AUC", ev.micro.auc], ["One-vs-One AUC", ev.ovo]]
+    : [["mAP (macro)", ev.macro.ap], ["Micro AP", ev.micro.ap], ["Worst-class AP", Math.min(...ev.classes.map((e) => e.ap))]];
+  const ranking = [...ev.classes].sort((a, b) => b[key] - a[key]).map((e) => e.c);
+  const ROW = 26;
+
+  const S = Math.min(380, width >= 720 ? Math.floor(width * 0.48) : width);
+  const m = { l: 44, r: 14, t: 14, b: 38 };
+  const pw = S - m.l - m.r;
+  const ph = S - m.t - m.b;
+  const x = (v) => m.l + v * pw;
+  const y = (v) => m.t + (1 - v) * ph;
+  const path = (vals) => vals.map((v, g) => `${g ? "L" : "M"}${x(g / GRID_N).toFixed(1)},${y(v).toFixed(1)}`).join(" ");
+  const ticks = [0, 0.25, 0.5, 0.75, 1];
+
+  return (
+    <ChartCard
+      title={roc ? "One-vs-Rest ROC: one curve per digit" : "Per-class precision-recall and mAP"}
+      subtitle={`${MC_TOTAL.toLocaleString()} test digits. Each curve treats one digit as positive and the other nine as negative. Hover a curve or pick a digit.`}
+      controls={
+        <div className="flex flex-wrap items-center gap-2">
+          <Pills label="Training" options={MC_EPOCHS.map((e) => e.name)} value={epoch} onChange={setEpoch} />
+          <Pills label="Average" options={["Macro", "Micro"]} value={avg} onChange={setAvg} />
+        </div>
+      }
+      legend={
+        <div className="flex flex-wrap items-center gap-3">
+          <Swatch color={NEG} label={`Digit ${active} vs. rest`} />
+          <Swatch color="#d1d5db" label="Other digits" />
+          <span className="flex items-center gap-1.5 text-xs text-gray-600">
+            <svg width="16" height="4" aria-hidden="true"><line x1="0" x2="16" y1="2" y2="2" stroke="#111827" strokeWidth="2" strokeDasharray="4 2" /></svg>
+            {avg} average
+          </span>
+        </div>
+      }
+      table={{
+        columns: ["Digit", "AUC", "AP", "Test samples", "Strongest look-alike"],
+        rows: [
+          ...ev.classes.map((e) => [`${e.c}`, e.auc.toFixed(3), e.ap.toFixed(3), MC_COUNTS[e.c], `${e.rival}`]),
+          ["Macro average", ev.macro.auc.toFixed(3), ev.macro.ap.toFixed(3), MC_TOTAL, "—"],
+          ["Micro average", ev.micro.auc.toFixed(3), ev.micro.ap.toFixed(3), MC_TOTAL, "—"],
+        ],
+      }}
+    >
+      <div ref={ref} className="flex flex-wrap items-start justify-center gap-x-8 gap-y-6">
+        <div className="relative">
+          <svg width={S} height={S} className="block select-none" role="img" aria-label={`${roc ? "ROC" : "Precision-recall"} curves for 10 digits, ${avg.toLowerCase()} ${metricName} ${(avg === "Macro" ? ev.macro[key] : ev.micro[key]).toFixed(3)}`}>
+            {ticks.map((v) => (
+              <g key={v}>
+                <line x1={x(0)} x2={x(1)} y1={y(v)} y2={y(v)} stroke="#e5e7eb" />
+                <line x1={x(v)} x2={x(v)} y1={y(0)} y2={y(1)} stroke="#f3f4f6" />
+                <text x={x(0) - 8} y={y(v)} dy="0.32em" textAnchor="end" className="fill-gray-500 text-[10px] tabular-nums">{v}</text>
+                <text x={x(v)} y={y(0) + 14} textAnchor="middle" className="fill-gray-500 text-[10px] tabular-nums">{v}</text>
+              </g>
+            ))}
+            <text x={x(0.5)} y={S - 4} textAnchor="middle" className="fill-gray-600 text-[11px]">{roc ? "False positive rate" : "Recall"}</text>
+            <text transform={`translate(11 ${y(0.5)}) rotate(-90)`} textAnchor="middle" className="fill-gray-600 text-[11px]">{roc ? "True positive rate (recall)" : "Precision"}</text>
+
+            {/* What a random classifier scores for the selected digit */}
+            {roc ? (
+              <line x1={x(0)} y1={y(0)} x2={x(1)} y2={y(1)} stroke="#9ca3af" strokeDasharray="4 4" />
+            ) : (
+              <>
+                <line x1={x(0)} y1={y(cls.prevalence)} x2={x(1)} y2={y(cls.prevalence)} stroke="#9ca3af" strokeDasharray="4 4" className="transition-all duration-300" />
+                <text x={x(1) - 4} y={y(cls.prevalence) - 6} textAnchor="end" className="fill-gray-500 text-[10px]">Random ({cls.prevalence.toFixed(2)})</text>
+              </>
+            )}
+
+            {/* Every digit's curve, faint, with a wide invisible stroke as the hover target */}
+            {CLASSES.map((c) => (
+              <g key={c} onPointerEnter={() => setHover(c)} onPointerLeave={() => setHover(null)} onClick={() => setSel(c)} className="cursor-pointer">
+                <path d={path(curve(c))} fill="none" stroke="transparent" strokeWidth="10" />
+                <path
+                  d={path(curve(c))}
+                  pathLength="1"
+                  fill="none"
+                  stroke="#d1d5db"
+                  strokeWidth="1.25"
+                  strokeLinejoin="round"
+                  style={{ animationDelay: `${c * 60}ms` }}
+                  className="animate-draw [stroke-dasharray:1]"
+                />
+              </g>
+            ))}
+
+            <path key={`avg-${kind}`} d={path(avgCurve)} fill="none" stroke="#111827" strokeWidth="2" strokeDasharray="5 3" strokeLinejoin="round" style={{ animationDelay: "800ms" }} className="pointer-events-none animate-fade-in" />
+
+            {/* The selected digit, drawn last so it sits on top */}
+            <path d={`${path(curve(active))} L${x(1)},${y(0)} L${x(0)},${y(0)} Z`} fill={NEG} fillOpacity="0.1" className="pointer-events-none" />
+            <path key={`sel-${active}`} d={path(curve(active))} pathLength="1" fill="none" stroke={NEG} strokeWidth="2.5" strokeLinejoin="round" className="pointer-events-none animate-draw [stroke-dasharray:1] [animation-duration:600ms]" />
+          </svg>
+          <div className="pointer-events-none absolute rounded-md bg-white/90 px-3 py-1.5 text-right shadow-xs ring-1 ring-black/5" style={roc ? { right: m.r + 8, top: y(0.35) } : { left: m.l + 8, top: y(0.36) }}>
+            <p className="text-[10px] uppercase tracking-wide text-gray-500">Digit {active} {metricName}</p>
+            <p className="text-2xl tabular-nums text-gray-900">{shown.toFixed(3)}</p>
+          </div>
+        </div>
+
+        <div className="w-full max-w-sm">
+          <div className="grid grid-cols-3 gap-2">
+            {headline.map(([label, v]) => (
+              <McKpi key={label} label={label} value={v} />
+            ))}
+          </div>
+
+          <p className="mb-1 mt-4 text-xs text-gray-500">{metricName} by digit, best first (bar starts at random: {roc ? "0.5" : "the digit's share of the data"})</p>
+          <div className="relative" style={{ height: ROW * CLASSES.length }}>
+            {ev.classes.map((e) => {
+              const rank = ranking.indexOf(e.c);
+              const on = e.c === active;
+              const base = roc ? 0.5 : e.prevalence;
+              return (
+                <button
+                  key={e.c}
+                  type="button"
+                  onClick={() => setSel(e.c)}
+                  onPointerEnter={() => setHover(e.c)}
+                  onPointerLeave={() => setHover(null)}
+                  aria-pressed={e.c === sel}
+                  className={`absolute inset-x-0 flex items-center gap-2 rounded-md px-2 text-xs transition-[top,background-color] duration-700 ease-ios ${on ? "bg-gray-100" : "hover:bg-gray-50"}`}
+                  style={{ top: rank * ROW, height: ROW - 2 }}
+                >
+                  <span className={`w-12 text-left ${on ? "font-medium text-gray-900" : "text-gray-600"}`}>Digit {e.c}</span>
+                  <span className="h-2 flex-1 rounded-xs bg-gray-100">
+                    <span className="block h-full rounded-xs transition-[width] duration-700 ease-ios" style={{ width: pct(Math.max(0, (e[key] - base) / (1 - base)), 1), background: on ? NEG : "#9ca3af" }} />
+                  </span>
+                  <span className="w-11 text-right tabular-nums text-gray-900">{e[key].toFixed(3)}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <p key={`${epoch}${kind}${active}`} className="mt-4 animate-fade-in border-t border-gray-100 pt-3 text-xs text-gray-600">
+        {`Most of digit ${active}'s false positives are ${cls.rival}s: of the other nine digits, ${cls.rival}s get the highest p(${active}) on average. `}
+        {roc
+          ? `Macro AUC weights every digit equally; micro AUC pools all ${(MC_TOTAL * 10).toLocaleString()} digit-vs-rest decisions into one curve; One-vs-One AUC compares each pair of digits on their own samples only, so it is not skewed by the other eight classes.`
+          : `Each one-vs-rest problem is imbalanced (about 1 positive in 10), which is why AP drops faster than AUC for hard digits. mAP is the mean of the 10 per-digit APs; micro AP pools every decision, so large classes count for more.`}
+      </p>
+    </ChartCard>
+  );
+}
+
+function McKpi({ label, value }) {
+  const v = useCountUp(value, 900);
+  return (
+    <div className="rounded-md bg-gray-50 px-2.5 py-2">
+      <p className="text-[11px] leading-tight text-gray-500">{label}</p>
+      <p className="text-lg tabular-nums text-gray-900">{v.toFixed(3)}</p>
+    </div>
+  );
+}
+
+export function MultiRocDemo() {
+  return <MultiCurveDemo kind="roc" />;
+}
+
+export function MultiPrDemo() {
+  return <MultiCurveDemo kind="pr" />;
 }
