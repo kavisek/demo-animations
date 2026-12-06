@@ -572,17 +572,7 @@ export const animations = [
   },
   {
     project: "neural",
-    group: "Evaluation",
-    slug: "nn-confusion",
-    title: "Confusion matrix",
-    icon: "confusion",
-    description: "A 10-digit confusion matrix that cleans up as training goes on, with per-class precision and recall and the most common mistakes.",
-    tags: ["evaluation", "confusion matrix", "accuracy", "precision", "recall", "f1", "classification", "heatmap"],
-    classes: "transition-[background-color,color,opacity] duration-500 · transition-delay: (row + col) × 10ms",
-  },
-  {
-    project: "neural",
-    group: "Evaluation",
+    group: "Binary classification",
     slug: "nn-roc",
     title: "ROC curve & AUC",
     icon: "roc",
@@ -592,13 +582,23 @@ export const animations = [
   },
   {
     project: "neural",
-    group: "Evaluation",
+    group: "Binary classification",
     slug: "nn-pr",
     title: "Precision-recall & AP",
     icon: "pr-curve",
     description: "The precision-recall curve for an imbalanced dataset, with average precision as the area under its steps and the same threshold controls.",
     tags: ["evaluation", "precision", "recall", "average precision", "ap", "pr curve", "imbalanced", "threshold"],
     classes: "step path morph · animate-fade-in area · transition-[left] threshold line",
+  },
+  {
+    project: "neural",
+    group: "Multi-class classification",
+    slug: "nn-confusion",
+    title: "Confusion matrix",
+    icon: "confusion",
+    description: "A 10-digit confusion matrix that cleans up as training goes on, with per-class precision and recall and the most common mistakes.",
+    tags: ["evaluation", "confusion matrix", "accuracy", "precision", "recall", "f1", "classification", "heatmap"],
+    classes: "transition-[background-color,color,opacity] duration-500 · transition-delay: (row + col) × 10ms",
   },
 ];
 
