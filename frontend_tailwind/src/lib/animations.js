@@ -612,6 +612,16 @@ export const animations = [
   },
   {
     project: "neural",
+    group: "Architectures",
+    slug: "nn-decision",
+    title: "System 1 decision models",
+    icon: "decision",
+    description: "Text classifiers that pick an option in one forward pass: an encoder with a decision head over [MASK] slots, or a decoder with a readout head, then act or escalate.",
+    tags: ["neural network", "classification", "text classifier", "decision", "system 1", "encoder", "decoder", "calibration", "temperature scaling", "escalation", "modernbert"],
+    classes: "flex-col-reverse stages · transition-[width] probability bars · animate-fade-up decision",
+  },
+  {
+    project: "neural",
     group: "Sequence models",
     slug: "nn-rnn",
     title: "Recurrent unrolling",

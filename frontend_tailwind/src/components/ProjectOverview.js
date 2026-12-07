@@ -61,6 +61,7 @@ const hoverPreview = {
   "nn-sparse-moe": "group-hover:animate-pulse",
   "nn-hybrid-moe": "group-hover:-translate-y-0.5",
   "nn-jepa": "group-hover:scale-110",
+  "nn-decision": "group-hover:translate-x-0.5",
   "nn-rnn": "group-hover:animate-spin-slow",
   "nn-attention": "group-hover:animate-pulse",
   "nn-confusion": "group-hover:scale-110",

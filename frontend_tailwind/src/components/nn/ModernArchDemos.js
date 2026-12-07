@@ -110,7 +110,7 @@ function Bar({ label, value, max, color, text }) {
 }
 
 // Steps through 0..count-1, `dt` apart, then calls onDone
-function useSweep() {
+export function useSweep() {
   const [step, setStep] = useState(-1);
   const timers = useRef([]);
   useEffect(() => {
