@@ -20,6 +20,7 @@ import { FilterChipsDemo, VerticalFeedDemo, VideoGridDemo } from "@/components/v
 import { LikeSubscribeDemo, LiveChatDemo } from "@/components/video/EngagementDemos";
 import { ConvolutionDemo, MlpDemo } from "@/components/nn/LayerDemos";
 import { CnnDemo, UNetDemo } from "@/components/nn/ArchitectureDemos";
+import { BertDemo, GptDemo } from "@/components/nn/TransformerDemos";
 import { AttentionDemo, RnnDemo } from "@/components/nn/SequenceDemos";
 import { ConfusionMatrixDemo, MultiPrDemo, MultiRocDemo, PrecisionRecallDemo, RocDemo } from "@/components/nn/EvaluationDemos";
 import { ColumnsDemo, DonutDemo, KpiDemo, LineDemo, LiveDemo as LiveChartDemo, MosaicDemo, RaceDemo, ScatterDemo, StackedDemo } from "@/components/charts/ChartDemos";
@@ -71,6 +72,8 @@ export const demos = {
   "nn-conv": ConvolutionDemo,
   "nn-cnn": CnnDemo,
   "nn-unet": UNetDemo,
+  "nn-bert": BertDemo,
+  "nn-gpt": GptDemo,
   "nn-rnn": RnnDemo,
   "nn-attention": AttentionDemo,
   "nn-confusion": ConfusionMatrixDemo,

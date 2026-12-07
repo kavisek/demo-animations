@@ -35,7 +35,7 @@ export const projects = [
     name: "Neural Networks",
     icon: "network",
     tagline: "Model architectures you can watch compute",
-    description: "Feedforward, convolutional, encoder-decoder, recurrent, and attention architectures, animated layer by layer with real forward passes, gradients, and tensor shapes.",
+    description: "Feedforward, convolutional, encoder-decoder, transformer (BERT and GPT), recurrent, and attention architectures, animated layer by layer with real forward passes, gradients, and tensor shapes.",
   },
 ];
 
@@ -549,6 +549,26 @@ export const animations = [
     description: "An encoder-decoder for segmentation. Switch to a plain autoencoder and the skip connections retract while the decoder narrows.",
     tags: ["neural network", "u-net", "encoder", "decoder", "autoencoder", "skip connections", "segmentation"],
     classes: "scaleX(0 → 1) transition-transform ease-ios · transition-[width,left] duration-700",
+  },
+  {
+    project: "neural",
+    group: "Architectures",
+    slug: "nn-bert",
+    title: "BERT encoder",
+    icon: "bert",
+    description: "An encoder-only transformer that reads in both directions. Fill in a masked word or check whether two sentences follow on, and see the full attention mask.",
+    tags: ["neural network", "transformer", "bert", "encoder", "bidirectional", "masked language model", "mlm", "next sentence prediction", "nlp"],
+    classes: "flex-col-reverse layer ticks · transition-colors per layer · animate-grow-x predictions",
+  },
+  {
+    project: "neural",
+    group: "Architectures",
+    slug: "nn-gpt",
+    title: "GPT decoder",
+    icon: "gpt",
+    description: "A decoder-only transformer that generates one token at a time. The causal mask grows with each new token, and no token can see the ones after it.",
+    tags: ["neural network", "transformer", "gpt", "decoder", "causal mask", "autoregressive", "next token", "generation", "nlp"],
+    classes: "flex-col-reverse layer ticks · animate-pop-in new token · animate-fade-in mask cells",
   },
   {
     project: "neural",

@@ -55,6 +55,8 @@ const hoverPreview = {
   "nn-conv": "group-hover:scale-110",
   "nn-cnn": "group-hover:animate-fade-up",
   "nn-unet": "group-hover:-translate-y-1",
+  "nn-bert": "group-hover:scale-110",
+  "nn-gpt": "group-hover:translate-x-0.5",
   "nn-rnn": "group-hover:animate-spin-slow",
   "nn-attention": "group-hover:animate-pulse",
   "nn-confusion": "group-hover:scale-110",
