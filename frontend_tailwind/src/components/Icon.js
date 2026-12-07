@@ -88,6 +88,7 @@ const paths = {
   roc: "M4 4v16h16M4 20C6 10 11 6 20 4M4 20 20 4",
   "pr-curve": "M4 4v16h16M4 6c6 0 9 1 11 4s3 6 5 10",
   "roc-multi": "M4 4v16h16M4 20C6 10 11 6 20 4M4 20c3-7 8-11 16-12M4 20c4-5 9-8 16-8",
+  reasoning: "M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3ZM9.5 20h5M10 9.5h4M12 7.5v4",
   decision: "M4 12h6m0 0 4-6h6M10 12l4 6h6M18 4l2 2-2 2M18 16l2 2-2 2",
   multimodal: "M3 5h8v6H3zM5 9l2-2 2 2M14 6h7M14 9h5M7 14v3h10v-3M12 17v3",
   experts: "M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM12 22v-4M8 18h8",

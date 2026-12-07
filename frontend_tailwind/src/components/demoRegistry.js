@@ -23,6 +23,7 @@ import { CnnDemo, UNetDemo } from "@/components/nn/ArchitectureDemos";
 import { BertDemo, GptDemo } from "@/components/nn/TransformerDemos";
 import { HybridDemo, JepaDemo, MultimodalDemo, SparseMoeDemo } from "@/components/nn/ModernArchDemos";
 import { System1Demo } from "@/components/nn/ClassifierDemos";
+import { System2Demo } from "@/components/nn/ReasoningDemos";
 import { AttentionDemo, RnnDemo } from "@/components/nn/SequenceDemos";
 import { ConfusionMatrixDemo, MultiPrDemo, MultiRocDemo, PrecisionRecallDemo, RocDemo } from "@/components/nn/EvaluationDemos";
 import { ColumnsDemo, DonutDemo, KpiDemo, LineDemo, LiveDemo as LiveChartDemo, MosaicDemo, RaceDemo, ScatterDemo, StackedDemo } from "@/components/charts/ChartDemos";
@@ -81,6 +82,7 @@ export const demos = {
   "nn-hybrid-moe": HybridDemo,
   "nn-jepa": JepaDemo,
   "nn-decision": System1Demo,
+  "nn-reasoning": System2Demo,
   "nn-rnn": RnnDemo,
   "nn-attention": AttentionDemo,
   "nn-confusion": ConfusionMatrixDemo,

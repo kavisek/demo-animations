@@ -622,6 +622,16 @@ export const animations = [
   },
   {
     project: "neural",
+    group: "Architectures",
+    slug: "nn-reasoning",
+    title: "System 2 reasoning models",
+    icon: "reasoning",
+    description: "A decoder that thinks in tokens before answering: a chain of thought with checks and backtracking, thinking budgets, self-consistency votes, and the cost in forward passes.",
+    tags: ["neural network", "reasoning", "system 2", "chain of thought", "test-time compute", "self-consistency", "reinforcement learning", "grpo", "o1", "deepseek-r1", "extended thinking"],
+    classes: "animate-fade-up thoughts · requestAnimationFrame pass counter · pathLength animate-draw scaling curve",
+  },
+  {
+    project: "neural",
     group: "Sequence models",
     slug: "nn-rnn",
     title: "Recurrent unrolling",
