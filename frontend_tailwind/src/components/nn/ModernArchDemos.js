@@ -11,6 +11,8 @@ import { useEffect, useRef, useState } from "react";
 import { ChartCard, Pills, useWidth } from "@/components/charts/chartKit";
 import { Button, LAYER_COLORS, NEUTRAL, Swatch, diverging, hash, hashString, mix } from "@/components/nn/nnKit";
 import { Arrow, Box, MaskMatrix, Predictions, useForwardPass } from "@/components/nn/TransformerDemos";
+import { ShapeStrip } from "@/components/nn/ShapeStrip";
+import { hybridShapes, jepaShapes, multimodalShapes, sparseMoeShapes } from "@/components/nn/shapeSpecs";
 
 const ATTN = LAYER_COLORS.conv;
 const MAMBA = LAYER_COLORS.pool;
@@ -283,6 +285,7 @@ export function HybridDemo() {
         ],
       }}
     >
+      <ShapeStrip layers={hybridShapes()} caption="One Mamba layer, the attention layer, and one MoE layer, for a 7-token input. Each slice is one token’s vector." initial={3} />
       <div className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="flex flex-col gap-1.5">
           <Box color={HEAD} title="Language-model head" sub="Next-token probabilities" />
@@ -425,6 +428,7 @@ export function SparseMoeDemo() {
         ],
       }}
     >
+      <ShapeStrip layers={sparseMoeShapes(size)} caption={`One ${sizeName} layer for a 5-token input: grouped-query attention, then routing to ${size.topK} of ${size.experts} experts.`} initial={5} />
       <div className="grid gap-6 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)]">
         <div className="flex flex-col gap-1.5">
           <Box color={HEAD} title="Unembedding" sub="Next-token probabilities" />
@@ -637,6 +641,7 @@ export function JepaDemo() {
         ],
       }}
     >
+      <ShapeStrip layers={jepaShapes(video)} caption="One training step, from pixels to the loss. Sizes are for I-JEPA’s ViT-H/14 (V-JEPA: ViT-L)." initial={4} />
       <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
         <div>
           <div className={`rounded-md transition-shadow duration-200 ${cur === "mask" ? "shadow-[0_0_0_2px_rgba(17,24,39,0.8)]" : ""}`}>
@@ -800,6 +805,7 @@ export function MultimodalDemo() {
         ],
       }}
     >
+      <ShapeStrip layers={multimodalShapes(tokens.length)} caption="From pixels and words to the next token. Widths aren’t published for Claude, so they’re labelled d." initial={3} />
       <div className="grid gap-6 md:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <Box color={HEAD} on={pass.step === MM_LAYERS + 1} title="Next-token head" sub="Probabilities over the vocabulary; the pick is appended to the input" />

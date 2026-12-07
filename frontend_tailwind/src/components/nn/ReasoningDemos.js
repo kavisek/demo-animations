@@ -7,6 +7,8 @@ import { useState } from "react";
 import { ChartCard, Pills, useCountUp, useWidth } from "@/components/charts/chartKit";
 import { Button, LAYER_COLORS, Swatch, mix } from "@/components/nn/nnKit";
 import { useSweep } from "@/components/nn/ModernArchDemos";
+import { ShapeStrip } from "@/components/nn/ShapeStrip";
+import { system2Shapes } from "@/components/nn/shapeSpecs";
 
 const THINK = "#7c3aed";
 const ANSWER = LAYER_COLORS.output;
@@ -185,6 +187,7 @@ export function System2Demo() {
         <span className="text-xs text-gray-500">Escalated from System 1 · </span>“{TICKET}” <span className="text-xs text-gray-500">Which team should handle it?</span>
       </div>
 
+      <ShapeStrip layers={system2Shapes(thinkTokens, ANSWER_TOKENS)} caption="One loop iteration, run once per token. The KV cache is the only tensor that keeps growing." initial={1} />
       <div className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div className="space-y-4">
           <LoopDiagram phase={phase} passes={passes} />

@@ -5,6 +5,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ChartCard, Pills, useWidth } from "@/components/charts/chartKit";
 import { Button, LAYER_COLORS, NEG, NEUTRAL, Swatch, hashString, mix } from "@/components/nn/nnKit";
+import { ShapeStrip } from "@/components/nn/ShapeStrip";
+import { bertShapes, gptShapes } from "@/components/nn/shapeSpecs";
 
 const ATTN = LAYER_COLORS.conv;
 const FFN = LAYER_COLORS.dense;
@@ -408,6 +410,7 @@ export function BertDemo() {
       }
       table={specTable(BERT_SIZES, "bert")}
     >
+      <ShapeStrip layers={bertShapes(size, tokens.length, task)} caption={`One encoder block in detail; ${sizeName} stacks ${size.layers} of them. Each slice is one token’s vector.`} initial={3} />
       <div className="grid gap-8 md:grid-cols-2">
         <Stack
           kind="bert"
@@ -517,6 +520,7 @@ export function GptDemo() {
       }
       table={specTable(GPT_SIZES, "gpt")}
     >
+      <ShapeStrip layers={gptShapes(sizeName, size, tokens.length)} caption={`One decoder block in detail; ${sizeName} stacks ${size.layers}. The sequence grows by one slice per generated token.`} initial={3} />
       <div className="grid gap-8 md:grid-cols-2">
         <Stack kind="gpt" size={size} step={pass.step} headTitle="Language-model head" headSub="Turns the last token's vector into next-token probabilities">
           <TokenChips tokens={tokens} fresh={gen > 0 ? PROMPT.length : -1} pending={pass.running} />

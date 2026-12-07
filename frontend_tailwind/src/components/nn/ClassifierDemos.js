@@ -9,6 +9,8 @@ import { ChartCard, Pills } from "@/components/charts/chartKit";
 import { Button, LAYER_COLORS, Swatch, mix } from "@/components/nn/nnKit";
 import { Arrow } from "@/components/nn/TransformerDemos";
 import { useSweep } from "@/components/nn/ModernArchDemos";
+import { ShapeStrip } from "@/components/nn/ShapeStrip";
+import { system1Shapes } from "@/components/nn/shapeSpecs";
 
 const OPTIONS = ["Billing", "Bug", "Feature request", "Account"];
 const LETTERS = ["A", "B", "C", "D"];
@@ -198,6 +200,7 @@ export function System1Demo() {
         ))}
       </div>
 
+      <ShapeStrip layers={system1Shapes(enc, readout)} caption={enc ? "One pass: 44 packed tokens in, 4 option probabilities and an act/escalate call out." : "One pass: the prompt in, 4 option probabilities out. No tokens are generated."} initial={2} />
       <div className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* The pipeline, bottom to top, lit stage by stage during the single pass */}
         <div>
