@@ -39,14 +39,42 @@ const LINKS = {
   fly: { penguins: 2, cannot: 1.2 },
 };
 
-function attention(tokens, causal) {
+// A few head types that turn up again and again in trained models (Clark et al., 2019, "What Does
+// BERT Look At?"; the first-token "attention sink" in GPT-style models). Real layers have 12 to 25
+// heads; these stand in for the common patterns. Each scores how much query i wants key j.
+const HEADS = {
+  "Word links": {
+    note: "Links words that belong together, like “bank”, “deposit” and “money”, wherever they sit.",
+    score: (q, k, i, j) => hashString(q, j, 3) * 1.2 + (i === j ? 0.6 : 0) + (Math.abs(i - j) === 1 ? 0.7 : 0) + (LINKS[q.toLowerCase()]?.[k.toLowerCase()] ?? 0),
+  },
+  "Previous token": {
+    note: "Looks one position back. Heads like this give every token a sense of word order.",
+    score: (q, k, i, j) => (j === i - 1 || (i === 0 && j === 0) ? 4 : 0) + hashString(q, j, 5) * 0.4,
+  },
+  "Next token": {
+    note: "Looks one position ahead. Only an encoder can have this head: GPT's mask hides the next token.",
+    score: (q, k, i, j, n) => (j === i + 1 || (i === n - 1 && j === i) ? 4 : 0) + hashString(q, j, 6) * 0.4,
+  },
+  "[SEP] and [CLS]": {
+    note: "Parks most of its attention on the special tokens. Trained BERT does this a lot, as a way to switch a head off for a token.",
+    score: (q, k, i, j) => (k === "[SEP]" ? 3.4 : k === "[CLS]" ? 2.6 : 0) + hashString(q, j, 7) * 0.4,
+  },
+  "First token": {
+    note: "Parks attention on the first token, the “attention sink” seen in GPT-style models, again a way to do little.",
+    score: (q, k, i, j) => (j === 0 ? 3.2 : 0) + (i === j ? 0.8 : 0) + hashString(q, j, 8) * 0.4,
+  },
+  Broad: {
+    note: "Spreads attention almost evenly, averaging everything the token is allowed to see.",
+    score: (q, k, i, j) => hashString(q, j, 9) * 0.3,
+  },
+};
+const BERT_HEADS = ["Word links", "Previous token", "Next token", "[SEP] and [CLS]", "Broad"];
+const GPT_HEADS = ["Word links", "Previous token", "First token", "Broad"];
+
+function attention(tokens, causal, head) {
+  const { score } = HEADS[head];
   return tokens.map((q, i) => {
-    const scores = tokens.map((k, j) => {
-      if (causal && j > i) return -Infinity;
-      let s = hashString(q, j, 3) * 1.2 + (i === j ? 0.6 : 0) + (Math.abs(i - j) === 1 ? 0.7 : 0);
-      s += LINKS[q.toLowerCase()]?.[k.toLowerCase()] ?? 0;
-      return s;
-    });
+    const scores = tokens.map((k, j) => (causal && j > i ? -Infinity : score(q, k, i, j, tokens.length)));
     const mx = Math.max(...scores);
     const e = scores.map((v) => (v === -Infinity ? 0 : Math.exp(v - mx)));
     const total = e.reduce((a, b) => a + b, 0);
@@ -177,10 +205,35 @@ function Stack({ kind, size, step, headTitle, headSub, children }) {
   );
 }
 
-function MaskMatrix({ tokens, causal, sel, onSelect }) {
+function HeadPicker({ heads, head, onChange, total }) {
+  return (
+    <div className="mb-3 space-y-1.5">
+      <div role="radiogroup" aria-label="Attention head" className="flex flex-wrap items-center gap-1">
+        <span className="mr-1 text-xs text-gray-500">Head</span>
+        {heads.map((h) => (
+          <button
+            key={h}
+            type="button"
+            role="radio"
+            aria-checked={head === h}
+            onClick={() => onChange(h)}
+            className={`whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs transition ${head === h ? "border-gray-900 bg-gray-900 text-white" : "border-gray-300 bg-white text-gray-600 hover:border-gray-400 hover:text-gray-900"}`}
+          >
+            {h}
+          </button>
+        ))}
+      </div>
+      <p key={head} className="animate-fade-in text-xs text-gray-600">
+        {HEADS[head].note} <span className="text-gray-400">{heads.length} common patterns shown; each layer of this model has {total} heads.</span>
+      </p>
+    </div>
+  );
+}
+
+function MaskMatrix({ tokens, causal, sel, onSelect, head }) {
   const id = useId().replace(/:/g, "");
   const [ref, width] = useWidth(360);
-  const A = attention(tokens, causal);
+  const A = attention(tokens, causal, head);
   const n = tokens.length;
   const label = 70;
   const top = 62;
@@ -216,9 +269,9 @@ function MaskMatrix({ tokens, causal, sel, onSelect }) {
                     width={cell - 2}
                     height={cell - 2}
                     rx="2"
-                    fill={masked ? `url(#hatch-${id})` : mix(NEUTRAL, NEG, A[i][j] / max)}
+                    style={{ fill: masked ? `url(#hatch-${id})` : mix(NEUTRAL, NEG, A[i][j] / max) }}
                     opacity={masked || i === sel ? 1 : 0.35}
-                    className="animate-fade-in transition-opacity duration-300"
+                    className="animate-fade-in transition-[fill,opacity] duration-300"
                   >
                     <title>{masked ? `${t} cannot see ${tokens[j]} (masked)` : `${t} → ${tokens[j]}: ${Math.round(A[i][j] * 100)}% of its attention`}</title>
                   </rect>
@@ -305,6 +358,7 @@ export function BertDemo() {
   const [task, setTask] = useState("Masked LM");
   const [pair, setPair] = useState("Follows on");
   const [sel, setSel] = useState(MLM_MASK);
+  const [head, setHead] = useState(BERT_HEADS[0]);
   const size = BERT_SIZES[sizeName];
   const pass = useForwardPass(size.layers);
   const mlm = task === "Masked LM";
@@ -363,7 +417,8 @@ export function BertDemo() {
           <div>
             <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Attention mask: who can see whom</h3>
             <p className="mb-2 text-xs text-gray-500">Each row is a token; its cells show the tokens it reads. No cell is masked.</p>
-            <MaskMatrix key={task + pair} tokens={tokens} causal={false} sel={sel} onSelect={setSel} />
+            <HeadPicker heads={BERT_HEADS} head={head} onChange={setHead} total={size.heads} />
+            <MaskMatrix key={task + pair} tokens={tokens} causal={false} sel={sel} onSelect={setSel} head={head} />
           </div>
           {mlm ? (
             <Predictions title="[MASK] →" items={MLM_PRED} show={pass.done} placeholder="Run a forward pass to fill in the mask." />
@@ -405,6 +460,7 @@ export function GptDemo() {
   const [sizeName, setSizeName] = useState("GPT-1");
   const [gen, setGen] = useState(0);
   const [sel, setSel] = useState(PROMPT.length - 1);
+  const [head, setHead] = useState(GPT_HEADS[0]);
   const size = GPT_SIZES[sizeName];
   const pass = useForwardPass(size.layers);
   const tokens = [...PROMPT, ...CONTINUATION.slice(0, gen).map((c) => c.tok)];
@@ -464,7 +520,8 @@ export function GptDemo() {
           <div>
             <h3 className="mb-1 text-xs font-medium uppercase tracking-wide text-gray-500">Attention mask: who can see whom</h3>
             <p className="mb-2 text-xs text-gray-500">Each row is a token; everything right of the diagonal is masked, so no token sees the future.</p>
-            <MaskMatrix tokens={tokens} causal sel={Math.min(sel, tokens.length - 1)} onSelect={setSel} />
+            <HeadPicker heads={GPT_HEADS} head={head} onChange={setHead} total={size.heads} />
+            <MaskMatrix tokens={tokens} causal sel={Math.min(sel, tokens.length - 1)} onSelect={setSel} head={head} />
           </div>
           <Predictions
             title={gen ? `Next token after “${tokens[tokens.length - 2]}”` : "Next token"}
