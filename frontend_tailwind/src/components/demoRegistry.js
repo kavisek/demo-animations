@@ -21,6 +21,7 @@ import { LikeSubscribeDemo, LiveChatDemo } from "@/components/video/EngagementDe
 import { ConvolutionDemo, MlpDemo } from "@/components/nn/LayerDemos";
 import { CnnDemo, UNetDemo } from "@/components/nn/ArchitectureDemos";
 import { BertDemo, GptDemo } from "@/components/nn/TransformerDemos";
+import { HybridDemo, JepaDemo, MultimodalDemo, SparseMoeDemo } from "@/components/nn/ModernArchDemos";
 import { AttentionDemo, RnnDemo } from "@/components/nn/SequenceDemos";
 import { ConfusionMatrixDemo, MultiPrDemo, MultiRocDemo, PrecisionRecallDemo, RocDemo } from "@/components/nn/EvaluationDemos";
 import { ColumnsDemo, DonutDemo, KpiDemo, LineDemo, LiveDemo as LiveChartDemo, MosaicDemo, RaceDemo, ScatterDemo, StackedDemo } from "@/components/charts/ChartDemos";
@@ -74,6 +75,10 @@ export const demos = {
   "nn-unet": UNetDemo,
   "nn-bert": BertDemo,
   "nn-gpt": GptDemo,
+  "nn-multimodal": MultimodalDemo,
+  "nn-sparse-moe": SparseMoeDemo,
+  "nn-hybrid-moe": HybridDemo,
+  "nn-jepa": JepaDemo,
   "nn-rnn": RnnDemo,
   "nn-attention": AttentionDemo,
   "nn-confusion": ConfusionMatrixDemo,

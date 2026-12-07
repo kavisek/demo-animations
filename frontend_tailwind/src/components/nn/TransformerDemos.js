@@ -36,6 +36,12 @@ const LINKS = {
   ".": { went: 0.9, money: 1.1 },
   "[cls]": { "[sep]": 1, bank: 1.2, deposited: 1.2, penguins: 1.4, fly: 1 },
   penguins: { fly: 1.8, cannot: 1 },
+  // Multimodal demo: answer words look back at the image tokens that show them
+  a: { image: 1.4, what: 1.2, "?": 0.8 },
+  sun: { img1: 1.6, img2: 2.6 },
+  over: { sun: 1.6, img2: 1 },
+  green: { img3: 1.8, img4: 2.4 },
+  hills: { img4: 2.6, img3: 1.8, green: 1.4 },
   fly: { penguins: 2, cannot: 1.2 },
 };
 
@@ -83,7 +89,7 @@ function attention(tokens, causal, head) {
 }
 
 // --- Forward pass: embeddings, then every layer, then the head ----------------
-function useForwardPass(layers) {
+export function useForwardPass(layers) {
   const [step, setStep] = useState(-1); // -1 idle · 0 embeddings · 1..L layers · L+1 head · L+2 done
   const timers = useRef([]);
   useEffect(() => {
@@ -109,7 +115,7 @@ function useForwardPass(layers) {
 }
 
 // --- Shared pieces -----------------------------------------------------------
-function Arrow() {
+export function Arrow() {
   return (
     <svg width="12" height="14" viewBox="0 0 12 14" className="mx-auto block text-gray-400" aria-hidden="true">
       <path d="M6 13V2M2 6l4-4 4 4" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -117,7 +123,7 @@ function Arrow() {
   );
 }
 
-function Box({ color, on, title, sub }) {
+export function Box({ color, on, title, sub }) {
   return (
     <div
       className={`rounded-md border border-gray-200 border-l-4 bg-white px-3 py-2 transition-shadow duration-150 ${on ? "shadow-[0_0_0_2px_rgba(17,24,39,0.75)]" : ""}`}
@@ -230,7 +236,7 @@ function HeadPicker({ heads, head, onChange, total }) {
   );
 }
 
-function MaskMatrix({ tokens, causal, sel, onSelect, head }) {
+export function MaskMatrix({ tokens, causal, sel, onSelect, head = "Word links" }) {
   const id = useId().replace(/:/g, "");
   const [ref, width] = useWidth(360);
   const A = attention(tokens, causal, head);
@@ -295,7 +301,7 @@ function MaskMatrix({ tokens, causal, sel, onSelect, head }) {
   );
 }
 
-function Predictions({ title, items, show, placeholder }) {
+export function Predictions({ title, items, show, placeholder }) {
   return (
     <div className="rounded-md bg-gray-50 p-3">
       <p className="mb-2 text-xs text-gray-500">{title}</p>
